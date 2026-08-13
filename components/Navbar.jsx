@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, Menu, X, ArrowUpRight, Zap, Search } from 'lucide-react';
+import { Sparkles, Menu, X, ArrowUpRight, Zap, Search, LogIn, LogOut, UserCircle2 } from 'lucide-react';
 
-export default function Navbar({ onOpenFindWork, onOpenHireCreator }) {
+export default function Navbar({ onOpenFindWork, onOpenHireCreator, currentUser, onOpenLogin, onLogout }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -87,6 +87,27 @@ export default function Navbar({ onOpenFindWork, onOpenHireCreator }) {
               Find Creative Work
             </button>
 
+            {/* Account: Log In or logged-in user */}
+            {currentUser ? (
+              <button
+                onClick={onLogout}
+                className="px-3.5 py-2 text-sm font-semibold text-slate-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 hover:border-red-500/30 rounded-xl transition-all duration-200 flex items-center gap-1.5"
+                title="Log out"
+              >
+                <UserCircle2 className="w-4 h-4 text-cyan-400" />
+                <span className="max-w-[100px] truncate">{currentUser.user_metadata?.full_name || currentUser.email}</span>
+                <LogOut className="w-3.5 h-3.5 opacity-60" />
+              </button>
+            ) : (
+              <button
+                onClick={onOpenLogin}
+                className="px-4 py-2 text-sm font-semibold text-slate-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-500/40 rounded-xl transition-all duration-200 flex items-center gap-1.5 shadow-sm"
+              >
+                <LogIn className="w-4 h-4 text-purple-400" />
+                Log In
+              </button>
+            )}
+
             {/* Hire a Creator */}
             <button
               onClick={onOpenHireCreator}
@@ -153,6 +174,23 @@ export default function Navbar({ onOpenFindWork, onOpenHireCreator }) {
                 <Search className="w-4 h-4 text-purple-400" />
                 Find Creative Work
               </button>
+              {currentUser ? (
+                <button
+                  onClick={() => { setMobileMenuOpen(false); onLogout(); }}
+                  className="w-full py-3 text-sm font-semibold text-white bg-white/5 border border-white/10 rounded-xl flex items-center justify-center gap-2"
+                >
+                  <LogOut className="w-4 h-4 text-red-400" />
+                  Log Out ({currentUser.user_metadata?.full_name || currentUser.email})
+                </button>
+              ) : (
+                <button
+                  onClick={() => { setMobileMenuOpen(false); onOpenLogin(); }}
+                  className="w-full py-3 text-sm font-semibold text-white bg-white/5 border border-white/10 rounded-xl flex items-center justify-center gap-2"
+                >
+                  <LogIn className="w-4 h-4 text-purple-400" />
+                  Log In
+                </button>
+              )}
               <button
                 onClick={() => { setMobileMenuOpen(false); onOpenHireCreator(); }}
                 className="w-full py-3 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30"

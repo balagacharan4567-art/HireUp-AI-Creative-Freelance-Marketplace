@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { getUser, onAuthChange, handleAuthCallback, logout as identityLogout } from '@netlify/identity';
 
 // Landing Components
 import Navbar from './components/Navbar';
+import LoginPage from './components/LoginPage';
 import Hero from './components/Hero';
 import Categories from './components/Categories';
 import HowItWorks from './components/HowItWorks';
@@ -34,8 +36,39 @@ import { JOBS_DATA, INITIAL_USER_PROFILE } from './data/jobsData';
 import { INITIAL_CLIENT_PROFILE, INITIAL_CLIENT_JOBS } from './data/clientData';
 
 export default function App() {
-  // Global View State: 'landing' | 'creator' | 'client'
+  // Global View State: 'landing' | 'creator' | 'client' | 'login'
   const [currentView, setCurrentView] = useState('landing');
+
+  // Where to return once login succeeds
+  const [postLoginView, setPostLoginView] = useState('landing');
+
+  // Authenticated Identity User
+  const [currentUser, setCurrentUser] = useState(() => getUser());
+
+  // Process Identity redirect callbacks (confirmation/recovery/invite) & auth state changes
+  useEffect(() => {
+    handleAuthCallback().catch(() => {});
+    const unsubscribe = onAuthChange((event, user) => {
+      setCurrentUser(user);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleOpenLogin = () => {
+    setPostLoginView(currentView === 'login' ? 'landing' : currentView);
+    setCurrentView('login');
+  };
+
+  const handleLoginSuccess = (user) => {
+    setCurrentUser(user);
+    setCurrentView(postLoginView);
+  };
+
+  const handleLogout = async () => {
+    await identityLogout();
+    setCurrentUser(null);
+    setCurrentView('landing');
+  };
 
   // Creator Dashboard Active Tab: 'find-work' | 'my-applications' | 'my-profile' | 'my-level'
   const [creatorTab, setCreatorTab] = useState('find-work');
@@ -208,9 +241,12 @@ export default function App() {
       {/* ================= VIEW 1: LANDING PAGE ================= */}
       {currentView === 'landing' && (
         <>
-          <Navbar 
+          <Navbar
             onOpenFindWork={() => { setCurrentView('creator'); setCreatorTab('find-work'); }}
             onOpenHireCreator={() => { setCurrentView('client'); setClientTab('dashboard'); }}
+            currentUser={currentUser}
+            onOpenLogin={handleOpenLogin}
+            onLogout={handleLogout}
           />
 
           <main className="flex-grow">
@@ -263,6 +299,14 @@ export default function App() {
             preselectedCreator={preselectedCreatorForHire}
           />
         </>
+      )}
+
+      {/* ================= VIEW: LOGIN ================= */}
+      {currentView === 'login' && (
+        <LoginPage
+          onLoginSuccess={handleLoginSuccess}
+          onBackToHome={() => setCurrentView(postLoginView)}
+        />
       )}
 
       {/* ================= VIEW 2: CREATOR DASHBOARD ================= */}
